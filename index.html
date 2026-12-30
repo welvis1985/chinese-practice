@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="國語生字手寫">
+<title>國小三年級國語生字互動手寫練習網</title>
+<style>
+  :root {
+    --bg: #faf6eb;
+    --card: #fffdf7;
+    --ink: #2c2a25;
+    --muted: #6e675b;
+    --accent: #2f6f5e;
+    --accent-soft: #e6f1ed;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --grid: #d9826b;
+    --border: #e3dac7;
+    --done: #d97706;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "BiauKai", "DFKai-SB", "TW-Kai", "Noto Serif TC", "PingFang TC", serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    overscroll-behavior: none;
+  }
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(44,42,37,0.04);
+  }
+  .title-group h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  .title-group .sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select, button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  button.pencil-on {
+    background: var(--warn-soft);
+    border-color: var(--warn);
+    color: var(--warn);
+    font-weight: 700;
+  }
+  .char-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .char-pill {
+    position: relative;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-size: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  .char-pill.current {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 6px rgba(47,111,94,0.28);
+  }
+  .char-pill.done::after {
+    content: "★";
+    position: absolute;
+    top: -4px;
+    right: -3px;
+    font-size: 0.72rem;
+    color: var(--done);
+    text-shadow: 0 0 2px #fff;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(44,42,37,0.04);
+  }
+  .meaning-box {
+    background: var(--accent-soft);
+    border-left: 5px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .meaning-box .label {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .meaning-box .text {
+    font-size: 1.15rem;
+    margin-top: 2px;
+  }
+  .pen-status {
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: rgba(255,255,255,0.75);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .grid-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 680px) {
+    .grid-row {
+      grid-template-columns: 1fr;
+    }
+  }
+  .pad-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pad-header {
+    width: 100%;
+    max-width: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .pad-title {
+    font-size: 0.96rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .mini-btn {
+    font-size: 0.78rem;
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+  .pad-stack {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 1 / 1;
+    border: 2.5px solid var(--grid);
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .pad-stack canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .pad-stack canvas.bg-layer {
+    pointer-events: none;
+  }
+  .sentence-area {
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: #fcfaf2;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .sentence-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.4rem;
+    line-height: 2.1;
+    margin-top: 8px;
+  }
+  .slot-stack {
+    position: relative;
+    display: inline-block;
+    width: 82px;
+    height: 82px;
+    border: 2.5px solid var(--grid);
+    border-radius: 10px;
+    background: #fff;
+    vertical-align: middle;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .slot-stack canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .slot-stack canvas.bg-layer {
+    pointer-events: none;
+  }
+  .compare-box {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #f4f8f6;
+    border: 2px dashed var(--accent);
+  }
+  .compare-box.show {
+    display: block;
+  }
+  .answer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+  }
+  .ans-char-box {
+    width: 96px;
+    height: 96px;
+    border-radius: 14px;
+    background: #fff;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.6rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .ans-details {
+    flex: 1;
+    min-width: 220px;
+    line-height: 1.75;
+    font-size: 1.05rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .actions-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hint-footer {
+    margin-top: 12px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-group">
+      <h1>國語生字互動手寫練習網（小三上・第 7～12 課）</h1>
+      <div class="sub" id="progressText">本課進度：0 / 13 字</div>
+    </div>
+    <div class="controls">
+      <select id="lessonSelect" aria-label="選擇課次"></select>
+      <button id="pencilBtn" type="button">僅限 Apple Pencil：關</button>
+      <button id="guideBtn" type="button" class="active">描紅底字：開</button>
+      <button id="clearBtn" type="button">全部清除</button>
+      <button id="checkBtn" type="button" class="primary">確定 / 對答案</button>
+    </div>
+  </header>
+
+  <div id="charBar" class="char-bar"></div>
+
+  <section class="panel">
+    <div class="meaning-box">
+      <div>
+        <div class="label">字義提示（請看意思寫生字・離線免 AI）</div>
+        <div id="meaningText" class="text"></div>
+      </div>
+      <div class="pen-status" id="penStatus">支援滑鼠、手指與 Apple Pencil</div>
+    </div>
+
+    <div class="grid-row">
+      <div class="pad-card">
+        <div class="pad-header">
+          <span class="pad-title">九宮格・寫國字</span>
+          <div>
+            <button class="mini-btn" type="button" data-undo="padChar">復原</button>
+            <button class="mini-btn" type="button" data-clear="padChar">清</button>
+          </div>
+        </div>
+        <div class="pad-stack" id="wrapChar">
+          <canvas class="bg-layer" id="bgChar"></canvas>
+          <canvas class="ink-layer" id="padChar"></canvas>
+        </div>
+      </div>
+
+      <div class="pad-card">
+        <div class="pad-header">
+          <span class="pad-title">注音格・寫注音</span>
+          <div>
+            <button class="mini-btn" type="button" data-undo="padZhuyin">復原</button>
+            <button class="mini-btn" type="button" data-clear="padZhuyin">清</button>
+          </div>
+        </div>
+        <div class="pad-stack" id="wrapZhuyin">
+          <canvas class="bg-layer" id="bgZhuyin"></canvas>
+          <canvas class="ink-layer" id="padZhuyin"></canvas>
+        </div>
+      </div>
+
+      <div class="pad-card">
+        <div class="pad-header">
+          <span class="pad-title">部首格・寫部首</span>
+          <div>
+            <button class="mini-btn" type="button" data-undo="padRadical">復原</button>
+            <button class="mini-btn" type="button" data-clear="padRadical">清</button>
+          </div>
+        </div>
+        <div class="pad-stack" id="wrapRadical">
+          <canvas class="bg-layer" id="bgRadical"></canvas>
+          <canvas class="ink-layer" id="padRadical"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="sentence-area">
+      <div class="pad-title">句子填空（請在方格中直接手寫填入正確國字）</div>
+      <div id="sentenceLine" class="sentence-line"></div>
+    </div>
+
+    <div id="compareBox" class="compare-box">
+      <div class="answer-grid">
+        <div id="ansChar" class="ans-char-box"></div>
+        <div class="ans-details">
+          <div><strong>注音：</strong><span id="ansZhuyin"></span>　<strong>部首：</strong><span id="ansRadical"></span></div>
+          <div><strong>常用造詞：</strong><span id="ansVocab"></span></div>
+          <div><strong>防錯提醒：</strong><span id="ansTip"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="actions-group">
+        <button id="prevBtn" type="button">← 上一字</button>
+        <button id="nextBtn" type="button" class="primary">下一字 →</button>
+      </div>
+      <div class="actions-group">
+        <button id="markDoneBtn" type="button">★ 標記已練熟</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="hint-footer">
+    iPad 使用小技巧：開啟上方「僅限 Apple Pencil」可防止手掌誤觸；並建議關閉 iPad「設定 → Apple Pencil → 隨手寫」。
+  </div>
+</div>
+
+<script>
+const LESSONS = {"7": {"title": "第 7 課", "chars": [{"c": "鹹", "z": "ㄒㄧㄢˊ", "r": "鹵", "m": "像鹽巴一樣的味道。", "v": "鹹水、鹹魚、鹹蛋", "t": "右邊「咸」裡面有一橫和一個口，別漏寫", "s": "海水喝起來是＿＿的。"}, {"c": "蔚", "z": "ㄨㄟˋ", "r": "艸", "m": "深藍色、盛大的樣子。", "v": "蔚藍、蔚為奇觀", "t": "讀四聲 ㄨㄟˋ，草字頭加上「尉」", "s": "今天的天空一片＿＿藍。"}, {"c": "航", "z": "ㄏㄤˊ", "r": "舟", "m": "船在水上行駛。", "v": "航行、航海、起航", "t": "左邊是「舟」部，和船有關", "s": "大船鳴笛準備出海＿＿行。"}, {"c": "乘", "z": "ㄔㄥˊ", "r": "丿", "m": "搭車、搭船；趁著。", "v": "乘船、乘車、乘客", "t": "中間是「木」，兩旁筆畫要寫清楚", "s": "我們一起＿＿船去外島玩。"}, {"c": "櫂", "z": "ㄓㄠˋ", "r": "木", "m": "划船用的長槳。", "v": "船櫂、木櫂、搖櫂", "t": "右邊是「翟」（羽加隹），隹有四橫", "s": "船夫雙手拿起木＿＿用力划水。"}, {"c": "坡", "z": "ㄆㄛ", "r": "土", "m": "傾斜的地面。", "v": "山坡、斜坡、上坡", "t": "「土」部和地面有關，別寫成水部的「波」", "s": "大家沿著綠油油的山＿＿往上走。"}, {"c": "野", "z": "ㄧㄝˇ", "r": "里", "m": "郊外、空曠的地方。", "v": "野外、田野、野餐", "t": "右邊是「予」，上面沒有點，別寫成「矛」", "s": "假日全家一起去草地＿＿餐。"}, {"c": "閉", "z": "ㄅㄧˋ", "r": "門", "m": "合上、關起來。", "v": "閉眼、關閉、封閉", "t": "「門」裡面是「才」", "s": "午休時間，請輕輕＿＿上眼睛休息。"}, {"c": "深", "z": "ㄕㄣ", "r": "水", "m": "從上到下的距離大；顏色濃。", "v": "深海、深藍、深夜", "t": "右邊上面是「冖」加「八」，不是「穴」", "s": "這片＿＿海裡住著許多奇特的魚。"}, {"c": "吸", "z": "ㄒㄧ", "r": "口", "m": "把氣體或液體往裡拉。", "v": "呼吸、吸引、吸管", "t": "「口」部在左邊，右邊是「及」", "s": "到山上可以多＿＿新鮮空氣。"}, {"c": "欣", "z": "ㄒㄧㄣ", "r": "欠", "m": "快樂、喜悅。", "v": "欣賞、欣喜、欣慰", "t": "左邊是「斤」，右邊是「欠」", "s": "大家一起＿＿賞美麗的日出。"}, {"c": "賞", "z": "ㄕㄤˇ", "r": "貝", "m": "觀賞並給予讚美。", "v": "賞花、欣賞、獎賞", "t": "下面是「貝」，別寫成「見」", "s": "秋天很適合去公園＿＿楓葉。"}, {"c": "瞞", "z": "ㄇㄢˊ", "r": "目", "m": "遮蔽真相、不說實話。", "v": "隱瞞、瞞騙", "t": "左邊是「目」部，表示遮住別人眼睛", "s": "誠實的孩子不會對父母隱＿＿錯誤。"}]}, "8": {"title": "第 8 課", "chars": [{"c": "寄", "z": "ㄐㄧˋ", "r": "宀", "m": "託人或郵局傳遞；依附。", "v": "寄信、寄居蟹、寄託", "t": "上面是「宀」，下面是「奇」", "s": "我把生日卡片＿＿給住在外縣市的外婆。"}, {"c": "居", "z": "ㄐㄩ", "r": "尸", "m": "住、停留的地方。", "v": "居住、鄰居、寄居", "t": "「尸」部在上方，裡面是「古」", "s": "我們＿＿住在一個安靜又整潔的社區。"}, {"c": "幕", "z": "ㄇㄨˋ", "r": "巾", "m": "遮蔽用的布；演出的一段。", "v": "布幕、螢幕、一幕", "t": "下面是「巾」，不是「土」", "s": "音樂會開始了，舞台的布＿＿緩緩拉開。"}, {"c": "杯", "z": "ㄅㄟ", "r": "木", "m": "盛水的器皿。", "v": "水杯、茶杯、杯子", "t": "左邊是「木」部，右邊是「不」", "s": "喝完水記得把自己的＿＿子洗乾淨。"}, {"c": "殼", "z": "ㄎㄜˊ", "r": "殳", "m": "堅硬的外皮。", "v": "貝殼、蛋殼、外殼", "t": "左上是「士」（上長下短）", "s": "沙灘上有許多形狀特別的貝＿＿。"}, {"c": "類", "z": "ㄌㄟˋ", "r": "頁", "m": "種類、相似的事物。", "v": "分類、人類、種類", "t": "左上是「米」，左下是「大」，右邊是「頁」", "s": "丟垃圾前，我們要把回收物做好分＿＿。"}, {"c": "瓶", "z": "ㄆㄧㄥˊ", "r": "瓦", "m": "頸細腹大的容器。", "v": "水瓶、花瓶、寶特瓶", "t": "右邊是「瓦」，別少寫一點", "s": "書包側邊放著一＿＿裝滿的開水。"}, {"c": "蓋", "z": "ㄍㄞˋ", "r": "皿", "m": "遮擋的東西；建造。", "v": "瓶蓋、蓋房子、蓋印章", "t": "草字頭，最下面是「皿」", "s": "水喝完要轉緊瓶＿＿，才不會漏出來。"}, {"c": "淨", "z": "ㄐㄧㄥˋ", "r": "水", "m": "清潔、沒有髒東西。", "v": "乾淨、純淨、淨灘", "t": "左邊是三點水，右邊是「爭」", "s": "用肥皂洗手後，雙手變得很乾＿＿。"}, {"c": "志", "z": "ㄓˋ", "r": "心", "m": "心願、立定的目標。", "v": "志工、志氣、立志", "t": "上面是「士」（上長下短），下面是「心」", "s": "假日他和爸爸一起去海邊當＿＿工。"}, {"c": "拉", "z": "ㄌㄚ", "r": "手", "m": "用力使東西向自己移動。", "v": "拉手、拉近、拉開", "t": "提手旁加上「立」", "s": "過馬路時要緊緊＿＿著大人的手。"}, {"c": "坡", "z": "ㄆㄛ", "r": "土", "m": "傾斜的地面。", "v": "山坡、斜坡、下坡", "t": "「土」部，和泥土地面有關", "s": "騎腳踏車下斜＿＿時要放慢速度。"}, {"c": "位", "z": "ㄨㄟˋ", "r": "人", "m": "所在的地方、名次。", "v": "座位、位置、各位", "t": "單人旁加上「立」", "s": "上課鐘響了，請快點回到座＿＿上。"}, {"c": "護", "z": "ㄏㄨˋ", "r": "言", "m": "保護、愛惜。", "v": "保護、愛護、守護", "t": "左邊是「言」部，右邊下面是「又」", "s": "每個人都應該一起保＿＿海洋環境。"}, {"c": "應", "z": "ㄧㄥˋ", "r": "心", "m": "答覆、接受；應該（ㄧㄥ）。", "v": "答應、回應、應該", "t": "「广」裡面是「亻」、「隹」和「心」", "s": "他很爽快地答＿＿幫忙整理教室。"}]}, "9": {"title": "第 9 課", "chars": [{"c": "挑", "z": "ㄊㄧㄠˇ", "r": "手", "m": "選擇；激發、挑戰。", "v": "挑選、挑戰、挑食", "t": "提手旁加上「兆」", "s": "我在圖書館＿＿了一本有趣的故事書。"}, {"c": "戰", "z": "ㄓㄢˋ", "r": "戈", "m": "打仗、比拚。", "v": "挑戰、作戰、戰勝", "t": "左邊是「單」，右邊是「戈」", "s": "他鼓起勇氣接受這項新的挑＿＿。"}, {"c": "交", "z": "ㄐㄧㄠ", "r": "亠", "m": "給出、彼此往來。", "v": "交朋友、交卷、交通", "t": "注意上面是「亠」，下面是「父」", "s": "寫完考卷檢查好，就可以＿＿給老師。"}, {"c": "隨", "z": "ㄙㄨㄟˊ", "r": "阜", "m": "跟著、順從。", "v": "跟隨、隨時、隨手", "t": "左邊是雙耳旁，裡面有走之底", "s": "小鴨子排隊跟＿＿在媽媽身後。"}, {"c": "導", "z": "ㄉㄠˇ", "r": "寸", "m": "引領、教導。", "v": "導覽、指導、領導", "t": "上面是「道」，下面是「寸」", "s": "解說員親切地為我們做生態＿＿覽。"}, {"c": "鳳", "z": "ㄈㄥˋ", "r": "鳥", "m": "傳說中的瑞鳥。", "v": "鳳凰、鳳梨、鳳蝶", "t": "外面是「几」，裡面是「鳥」", "s": "夏天吃冰冰甜甜的＿＿梨最消暑。"}, {"c": "投", "z": "ㄊㄡˊ", "r": "手", "m": "拋擲、放進去。", "v": "投票、投籃、投入", "t": "提手旁加上「殳」", "s": "班會時，大家舉手＿＿票決定活動。"}, {"c": "繼", "z": "ㄐㄧˋ", "r": "糸", "m": "接著、延續下去。", "v": "繼續、繼承、相繼", "t": "左邊是絞絲旁，右邊四個「幺」要寫清楚", "s": "喝口水休息一下，我們再＿＿續練習。"}, {"c": "續", "z": "ㄒㄩˋ", "r": "糸", "m": "連接下去、不間斷。", "v": "繼續、連續、後續", "t": "絞絲旁加上「賣」", "s": "這場大雨已經連＿＿下了兩天。"}, {"c": "岸", "z": "ㄢˋ", "r": "山", "m": "水邊的陸地。", "v": "海岸、河岸、上岸", "t": "上面是「山」，裡面是「干」", "s": "傍晚我們在河＿＿邊散步吹風。"}, {"c": "淺", "z": "ㄑㄧㄢˇ", "r": "水", "m": "深度小；顏色淡。", "v": "淺水、淺色、深淺", "t": "三點水加上兩個「戈」（戔）", "s": "小朋友只能在游泳池的＿＿水區玩。"}, {"c": "沿", "z": "ㄧㄢˊ", "r": "水", "m": "順著邊緣走。", "v": "沿著、沿途、沿岸", "t": "三點水，右上是「几」不是「八」", "s": "我們＿＿著木頭步道慢慢走到山頂。"}, {"c": "踩", "z": "ㄘㄞˇ", "r": "足", "m": "用腳踏在上面。", "v": "踩踏、踩影子、踩水", "t": "左邊是「足」字旁，右邊是「采」", "s": "公園裡請不要隨意＿＿踏草皮。"}, {"c": "疊", "z": "ㄉㄧㄝˊ", "r": "田", "m": "一層層堆上去；摺起來。", "v": "重疊、摺疊、堆疊", "t": "上面三個「田」，中間「冖」，下面「宜」", "s": "起床後要把棉被摺＿＿整齊放好。"}, {"c": "般", "z": "ㄅㄢ", "r": "舟", "m": "種類、像……一樣。", "v": "一般、這般、百般", "t": "左邊是「舟」，右邊是「殳」", "s": "白雲看起來像棉花糖一＿＿柔軟。"}, {"c": "棧", "z": "ㄓㄢˋ", "r": "木", "m": "木造的通道、橋或倉庫。", "v": "棧道、木棧、客棧", "t": "木字旁加上「戔」（兩個戈）", "s": "走在海邊的木＿＿道上非常涼爽。"}]}, "10": {"title": "第 10 課", "chars": [{"c": "婚", "z": "ㄏㄨㄣ", "r": "女", "m": "結婚、婚姻。", "v": "婚禮、結婚、訂婚", "t": "女字旁加上「昏」", "s": "表姊的＿＿禮辦得溫馨又熱鬧。"}, {"c": "飾", "z": "ㄕˋ", "r": "食", "m": "打扮、點綴。", "v": "裝飾、飾品、頭飾", "t": "左邊是「食」字旁", "s": "同學一起用彩帶裝＿＿教室。"}, {"c": "郎", "z": "ㄌㄤˊ", "r": "邑", "m": "對男子的稱呼。", "v": "新郎、貨郎、放牛郎", "t": "左邊是「良」，右邊是雙耳旁", "s": "新＿＿穿著帥氣的西裝迎接賓客。"}, {"c": "參", "z": "ㄘㄢ", "r": "厶", "m": "加入、參考。", "v": "參加、參與、參考", "t": "上面三個「厶」，下面三撇", "s": "我報名＿＿加學校的繪畫比賽。"}, {"c": "響", "z": "ㄒㄧㄤˇ", "r": "音", "m": "發出聲音；聲音大。", "v": "響亮、影響、回響", "t": "上面是「鄉」，下面是「音」", "s": "清脆的下課鐘聲終於＿＿起來了。"}, {"c": "代", "z": "ㄉㄞˋ", "r": "人", "m": "替換、代表；時代。", "v": "代替、代表、古代", "t": "單人旁加上「弋」，別多加一撇", "s": "哥哥＿＿替媽媽去巷口買早餐。"}, {"c": "福", "z": "ㄈㄨˊ", "r": "示", "m": "好運、幸福。", "v": "幸福、祝福、福氣", "t": "左邊是「示」字旁（一點），不是「衣」字旁", "s": "過年時大家互相祝＿＿平安健康。"}, {"c": "連", "z": "ㄌㄧㄢˊ", "r": "辵", "m": "連接、連續、趕緊。", "v": "連忙、連接、連續", "t": "走之旁加上「車」", "s": "聽到門鈴聲，弟弟＿＿忙跑去開門。"}, {"c": "酒", "z": "ㄐㄧㄡˇ", "r": "酉", "m": "用糧食或水果釀成的飲料。", "v": "米酒、酒席、美酒", "t": "三點水加上「酉」，裡面有一橫", "s": "奶奶用一點米＿＿煮出香噴噴的湯。"}, {"c": "敬", "z": "ㄐㄧㄥˋ", "r": "攴", "m": "尊敬、有禮貌地奉上。", "v": "敬愛、敬禮、敬茶", "t": "左邊是「苟」，右邊是反文旁", "s": "上課前，全班起立向老師行＿＿禮。"}, {"c": "藏", "z": "ㄘㄤˊ", "r": "艸", "m": "收起來不讓人看見。", "v": "躲藏、收藏、珍藏", "t": "草字頭，裡面有「臣」和「戈」", "s": "小貓喜歡躲＿＿在紙箱裡面睡覺。"}, {"c": "俗", "z": "ㄙㄨˊ", "r": "人", "m": "民間流傳下來的習慣。", "v": "習俗、風俗、民俗", "t": "單人旁加上「谷」", "s": "吃湯圓是冬至常見的傳統習＿＿。"}, {"c": "惜", "z": "ㄒㄧ", "r": "心", "m": "愛護、捨不得浪費。", "v": "珍惜、可惜、愛惜", "t": "左邊是豎心旁，右邊是「昔」", "s": "我們要珍＿＿食物，不可以浪費。"}, {"c": "互", "z": "ㄏㄨˋ", "r": "二", "m": "彼此、相對。", "v": "互相、互助、互動", "t": "共四畫，中間折筆要寫穩", "s": "好朋友之間應該要＿＿相幫忙。"}, {"c": "精", "z": "ㄐㄧㄥ", "r": "米", "m": "細緻美好、有活力。", "v": "精彩、精神、精緻", "t": "左邊是「米」字旁，右邊是「青」", "s": "今天的魔術表演真是＿＿彩極了。"}]}, "11": {"title": "第 11 課", "chars": [{"c": "除", "z": "ㄔㄨˊ", "r": "阜", "m": "去掉、清掃；除了。", "v": "大掃除、除夕、除法", "t": "左邊是雙耳旁，右邊是「余」", "s": "過年前全家一起分工做大掃＿＿。"}, {"c": "嫌", "z": "ㄒㄧㄢˊ", "r": "女", "m": "厭惡、抱怨不滿意。", "v": "嫌棄、嫌疑、不嫌煩", "t": "女字旁加上「兼」", "s": "奶奶做的家常菜大家從不＿＿棄。"}, {"c": "煙", "z": "ㄧㄢ", "r": "火", "m": "燃燒時冒出的氣體。", "v": "煙霧、煙火、炊煙", "t": "火字旁加上「垔」", "s": "遠方的屋頂升起陣陣白色炊＿＿。"}, {"c": "陣", "z": "ㄓㄣˋ", "r": "阜", "m": "短時間；隊伍。", "v": "一陣風、陣雨、陣地", "t": "左邊是雙耳旁，右邊是「車」", "s": "午後突然吹來一＿＿涼爽的微風。"}, {"c": "附", "z": "ㄈㄨˋ", "r": "阜", "m": "靠近、加上去。", "v": "附近、附贈、附屬", "t": "左邊是雙耳旁，右邊是「付」", "s": "我們學校＿＿近有一座漂亮的公園。"}, {"c": "店", "z": "ㄉㄧㄢˋ", "r": "广", "m": "賣東西或做生意的場所。", "v": "商店、書店、早餐店", "t": "「广」裡面是「占」", "s": "放學後我和媽媽去書＿＿買鉛筆。"}, {"c": "休", "z": "ㄒㄧㄡ", "r": "人", "m": "停止工作、放鬆。", "v": "休息、休假、午休", "t": "單人旁加上「木」，像人靠樹乘涼", "s": "走累了就坐在長椅上＿＿息一下。"}, {"c": "息", "z": "ㄒㄧ", "r": "心", "m": "氣息、消息；停止。", "v": "休息、消息、作息", "t": "上面是「自」，下面是「心」", "s": "每天保持規律的作＿＿對身體很好。"}, {"c": "修", "z": "ㄒㄧㄡ", "r": "人", "m": "整理、修補。", "v": "修理、修補、修改", "t": "單人旁，中間有一豎，右下是三撇", "s": "爸爸拿工具幫我＿＿理壞掉的腳踏車。"}, {"c": "嚴", "z": "ㄧㄢˊ", "r": "口", "m": "認真、不馬虎。", "v": "嚴格、嚴肅、嚴重", "t": "上面兩個「口」，下面是「敢」", "s": "教練對體能訓練的要求非常＿＿格。"}, {"c": "檢", "z": "ㄐㄧㄢˇ", "r": "木", "m": "查看、核對。", "v": "檢查、檢討、健康檢查", "t": "木字旁加上「僉」", "s": "寫完功課後要自己再＿＿查一次。"}, {"c": "查", "z": "ㄔㄚˊ", "r": "木", "m": "尋求真相、翻找資料。", "v": "檢查、查詢、查字典", "t": "上面是「木」，下面是「且」", "s": "遇到不會的字，我會翻字典＿＿清楚。"}, {"c": "拖", "z": "ㄊㄨㄛ", "r": "手", "m": "拉著東西在地上走；延後。", "v": "拖地、拖鞋、拖延", "t": "提手旁，右邊是「也」上面加「𠂉」", "s": "值日生放學後認真地把教室＿＿乾淨。"}, {"c": "幸", "z": "ㄒㄧㄥˋ", "r": "干", "m": "順利、好運。", "v": "幸福、幸運、幸好", "t": "上面是「土」，下面像「羊」少一橫", "s": "出門前剛好帶了傘，真是太＿＿運了。"}, {"c": "零", "z": "ㄌㄧㄥˊ", "r": "雨", "m": "沒有；細碎散落的。", "v": "零錢、零食、零件", "t": "雨字頭加上「令」", "s": "我把買東西剩下的＿＿錢存起來。"}, {"c": "關", "z": "ㄍㄨㄢ", "r": "門", "m": "閉合；牽涉、照顧。", "v": "關門、關心、開關", "t": "「門」裡面注意兩個「幺」和「廾」", "s": "最後離開教室的同學記得＿＿燈。"}, {"c": "擺", "z": "ㄅㄞˇ", "r": "手", "m": "放置、排列；搖動。", "v": "擺放、擺設、搖擺", "t": "提手旁加上「罷」", "s": "請把桌上的課本和文具＿＿整齊。"}, {"c": "擾", "z": "ㄖㄠˇ", "r": "手", "m": "打攪、造成麻煩。", "v": "打擾、干擾、困擾", "t": "提手旁加上「憂」", "s": "在圖書館要輕聲細語，不要打＿＿別人。"}]}, "12": {"title": "第 12 課", "chars": [{"c": "團", "z": "ㄊㄨㄢˊ", "r": "囗", "m": "集合、圓形的。", "v": "團圓、團體、飯糰", "t": "外面是「囗」，裡面是「專」", "s": "除夕夜全家聚在一起吃＿＿圓飯。"}, {"c": "剩", "z": "ㄕㄥˋ", "r": "刀", "m": "留下來的、多餘的。", "v": "剩下、剩餘、所剩無幾", "t": "左邊是「乘」，右邊是立刀旁", "s": "盤子裡還＿＿下最後兩塊餅乾。"}, {"c": "默", "z": "ㄇㄛˋ", "r": "黑", "m": "不出聲、安靜。", "v": "安靜、沉默、默寫", "t": "左邊是「黑」，右邊是「犬」", "s": "老師發下考卷，大家＿＿默開始作答。"}, {"c": "樓", "z": "ㄌㄡˊ", "r": "木", "m": "多層的建築物。", "v": "大樓、樓梯、二樓", "t": "木字旁加上「婁」", "s": "我們班的教室在教學大＿＿的三樓。"}, {"c": "視", "z": "ㄕˋ", "r": "見", "m": "看、觀察。", "v": "電視、視訊、視線", "t": "左邊是「示」字旁（一點），右邊是「見」", "s": "看電＿＿時眼睛要保持適當距離。"}, {"c": "訊", "z": "ㄒㄩㄣˋ", "r": "言", "m": "消息、通知。", "v": "訊息、視訊、通訊", "t": "言字旁加上「卂」", "s": "我們用手機和遠方的阿姨打視＿＿。"}, {"c": "叔", "z": "ㄕㄨ", "r": "又", "m": "父親的弟弟。", "v": "叔叔、大叔、表叔", "t": "左邊是「尗」，右邊是「又」", "s": "過年時＿＿叔送給我一盒益智拼圖。"}, {"c": "鏡", "z": "ㄐㄧㄥˋ", "r": "金", "m": "照出影像的器具。", "v": "鏡子、眼鏡、鏡頭", "t": "金字旁加上「竟」", "s": "出門前照照＿＿子，把衣領整理好。"}, {"c": "逗", "z": "ㄉㄡˋ", "r": "辵", "m": "惹人發笑；停留。", "v": "逗笑、逗趣、逗留", "t": "走之旁加上「豆」", "s": "小狗搖尾巴的樣子把大家＿＿笑了。"}, {"c": "娃", "z": "ㄨㄚˊ", "r": "女", "m": "小孩、玩偶。", "v": "娃娃、洋娃娃、女娃", "t": "女字旁加上「圭」（兩個土）", "s": "妹妹睡覺時總會抱著心愛的洋＿＿。"}, {"c": "壓", "z": "ㄧㄚ", "r": "土", "m": "從上面按住；鎮住。", "v": "壓歲錢、壓力、按壓", "t": "外面是「厂」，裡面是「厭」加「土」", "s": "除夕夜長輩發給小朋友紅包和＿＿歲錢。"}, {"c": "錢", "z": "ㄑㄧㄢˊ", "r": "金", "m": "用來買東西的貨幣。", "v": "金錢、存錢、零用錢", "t": "金字旁加上「戔」（兩個戈）", "s": "我把每天剩下的零用＿＿存進撲滿裡。"}, {"c": "透", "z": "ㄊㄡˋ", "r": "辵", "m": "穿過、顯露、非常。", "v": "透明、透氣、穿透", "t": "走之旁加上「秀」", "s": "擦乾淨的玻璃窗看起來非常＿＿明。"}, {"c": "握", "z": "ㄨㄛˋ", "r": "手", "m": "用手抓緊。", "v": "握手、把握、掌握", "t": "提手旁加上「屋」", "s": "比賽結束後，兩隊選手互相＿＿手致意。"}]}};
+const STORAGE_KEY = "g3_chinese_handwriting_v3";
+
+let state = {
+  lesson: "7",
+  index: 0,
+  showGuide: true,
+  pencilOnly: false,
+  doneMap: {}
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  if (saved.doneMap) state.doneMap = saved.doneMap;
+  if (typeof saved.pencilOnly === "boolean") state.pencilOnly = saved.pencilOnly;
+  if (typeof saved.showGuide === "boolean") state.showGuide = saved.showGuide;
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      doneMap: state.doneMap,
+      pencilOnly: state.pencilOnly,
+      showGuide: state.showGuide
+    }));
+  } catch (e) {}
+}
+
+const lessonSelect = document.getElementById("lessonSelect");
+const charBar = document.getElementById("charBar");
+const guideBtn = document.getElementById("guideBtn");
+const pencilBtn = document.getElementById("pencilBtn");
+const penStatus = document.getElementById("penStatus");
+const compareBox = document.getElementById("compareBox");
+const markDoneBtn = document.getElementById("markDoneBtn");
+const progressText = document.getElementById("progressText");
+
+Object.keys(LESSONS).forEach(k => {
+  const opt = document.createElement("option");
+  opt.value = k;
+  opt.textContent = `${LESSONS[k].title}（${LESSONS[k].chars.length} 字）`;
+  lessonSelect.appendChild(opt);
+});
+lessonSelect.value = state.lesson;
+
+function curItem() {
+  return LESSONS[state.lesson].chars[state.index];
+}
+function curKey() {
+  return `${state.lesson}-${state.index}`;
+}
+
+function updateButtonsUI() {
+  guideBtn.textContent = `描紅底字：${state.showGuide ? "開" : "關"}`;
+  guideBtn.classList.toggle("active", state.showGuide);
+  pencilBtn.textContent = `僅限 Apple Pencil：${state.pencilOnly ? "開" : "關"}`;
+  pencilBtn.classList.toggle("pencil-on", state.pencilOnly);
+  penStatus.textContent = state.pencilOnly
+    ? "防手掌誤觸已開啟（只感應 Apple Pencil）"
+    : "支援滑鼠、手指與 Apple Pencil";
+}
+
+function drawBackground(canvas, opts) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(rect.width * dpr));
+  const h = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.strokeStyle = "#f0c4b5";
+  ctx.lineWidth = Math.max(1.5, 1.5 * dpr);
+  ctx.setLineDash([6 * dpr, 6 * dpr]);
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+  ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+  if (opts.nine) {
+    ctx.moveTo(w / 3, 0); ctx.lineTo(w / 3, h);
+    ctx.moveTo(w * 2 / 3, 0); ctx.lineTo(w * 2 / 3, h);
+    ctx.moveTo(0, h / 3); ctx.lineTo(w, h / 3);
+    ctx.moveTo(0, h * 2 / 3); ctx.lineTo(w, h * 2 / 3);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const guideChar = opts.guide();
+  if (state.showGuide && guideChar) {
+    ctx.fillStyle = "rgba(217, 130, 107, 0.22)";
+    const scale = guideChar.length > 2 ? 0.32 : (guideChar.length === 2 ? 0.45 : 0.72);
+    ctx.font = `${Math.floor(h * scale)}px "BiauKai", "DFKai-SB", "TW-Kai", serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(guideChar, w / 2, h / 2 + h * 0.03);
+  }
+  ctx.restore();
+}
+
+const padMap = {};
+let slotPads = [];
+
+function createHandwritingPad(bgCanvas, inkCanvas, opts) {
+  const ctx = inkCanvas.getContext("2d", { desynchronized: true });
+  let strokes = [];
+  let activePointerId = null;
+  let lastPt = null;
+  let midPt = null;
+
+  function resizeInk(preserve) {
+    const rect = inkCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (inkCanvas.width !== w || inkCanvas.height !== h) {
+      inkCanvas.width = w;
+      inkCanvas.height = h;
+      if (preserve) redrawAllStrokes();
+    }
+    drawBackground(bgCanvas, opts);
+  }
+
+  function getLineWidth() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    return (opts.lineWidth || 6) * dpr;
+  }
+
+  function getPoint(e) {
+    const rect = inkCanvas.getBoundingClientRect();
+    const scaleX = inkCanvas.width / Math.max(1, rect.width);
+    const scaleY = inkCanvas.height / Math.max(1, rect.height);
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function drawDot(pt, lw) {
+    ctx.save();
+    ctx.fillStyle = "#1f1d1a";
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, lw / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSegment(p0, p1, p2, lw) {
+    ctx.save();
+    ctx.strokeStyle = "#1f1d1a";
+    ctx.lineWidth = lw;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function redrawAllStrokes() {
+    ctx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+    const lw = getLineWidth();
+    for (const st of strokes) {
+      if (!st.length) continue;
+      if (st.length === 1) {
+        drawDot(st[0], lw);
+        continue;
+      }
+      drawDot(st[0], lw);
+      let prev = st[0];
+      let prevMid = st[0];
+      for (let i = 1; i < st.length; i++) {
+        const cur = st[i];
+        const mid = { x: (prev.x + cur.x) / 2, y: (prev.y + cur.y) / 2 };
+        drawSegment(prevMid, prev, mid, lw);
+        prev = cur;
+        prevMid = mid;
+      }
+      ctx.save();
+      ctx.strokeStyle = "#1f1d1a";
+      ctx.lineWidth = lw;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(prevMid.x, prevMid.y);
+      ctx.lineTo(prev.x, prev.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function shouldIgnore(e) {
+    if (state.pencilOnly && e.pointerType === "touch") return true;
+    // 自動防手掌誤觸：如果已經有一支筆正在寫，忽略其他手指/手掌觸控
+    if (activePointerId !== null && e.pointerId !== activePointerId) return true;
+    return false;
+  }
+
+  // 防止 iOS Safari 搶走觸控捲動或長按選取
+  ["touchstart", "touchmove"].forEach(ev => {
+    inkCanvas.addEventListener(ev, e => { e.preventDefault(); }, { passive: false });
+  });
+
+  inkCanvas.addEventListener("pointerdown", e => {
+    if (shouldIgnore(e)) return;
+    e.preventDefault();
+    activePointerId = e.pointerId;
+    try { inkCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+    const pt = getPoint(e);
+    const lw = getLineWidth();
+    strokes.push([pt]);
+    lastPt = pt;
+    midPt = pt;
+    // 關鍵修正：落筆瞬間立刻畫一個圓點，寫「點（丶）」或短筆畫 100% 出現！
+    drawDot(pt, lw);
+  }, { passive: false });
+
+  inkCanvas.addEventListener("pointermove", e => {
+    if (activePointerId === null || e.pointerId !== activePointerId) return;
+    e.preventDefault();
+    const events = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
+    const lw = getLineWidth();
+    const currentStroke = strokes[strokes.length - 1];
+
+    for (const ce of events) {
+      const pt = getPoint(ce);
+      const dx = pt.x - lastPt.x;
+      const dy = pt.y - lastPt.y;
+      if (dx * dx + dy * dy < 1.5) continue;
+
+      const newMid = { x: (lastPt.x + pt.x) / 2, y: (lastPt.y + pt.y) / 2 };
+      // 關鍵修正：只增量繪製新線段，不重繪舊筆畫，完全不卡頓！
+      drawSegment(midPt, lastPt, newMid, lw);
+      currentStroke.push(pt);
+      lastPt = pt;
+      midPt = newMid;
+    }
+  }, { passive: false });
+
+  function finishStroke(e) {
+    if (activePointerId === null || e.pointerId !== activePointerId) return;
+    const lw = getLineWidth();
+    if (lastPt && midPt) {
+      ctx.save();
+      ctx.strokeStyle = "#1f1d1a";
+      ctx.lineWidth = lw;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(midPt.x, midPt.y);
+      ctx.lineTo(lastPt.x, lastPt.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+    try { inkCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    activePointerId = null;
+    lastPt = null;
+    midPt = null;
+  }
+
+  ["pointerup", "pointercancel"].forEach(ev => {
+    inkCanvas.addEventListener(ev, finishStroke);
+  });
+
+  const api = {
+    resize: (preserve = true) => resizeInk(preserve),
+    redrawBg: () => drawBackground(bgCanvas, opts),
+    clear: () => {
+      strokes = [];
+      activePointerId = null;
+      ctx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+    },
+    undo: () => {
+      if (!strokes.length) return;
+      strokes.pop();
+      redrawAllStrokes();
+    }
+  };
+
+  requestAnimationFrame(() => resizeInk(false));
+  return api;
+}
+
+padMap.padChar = createHandwritingPad(
+  document.getElementById("bgChar"),
+  document.getElementById("padChar"),
+  { nine: true, lineWidth: 7.5, guide: () => curItem().c }
+);
+padMap.padZhuyin = createHandwritingPad(
+  document.getElementById("bgZhuyin"),
+  document.getElementById("padZhuyin"),
+  { nine: false, lineWidth: 5.5, guide: () => curItem().z }
+);
+padMap.padRadical = createHandwritingPad(
+  document.getElementById("bgRadical"),
+  document.getElementById("padRadical"),
+  { nine: true, lineWidth: 6.5, guide: () => curItem().r }
+);
+
+function renderSentenceSlots(item) {
+  const line = document.getElementById("sentenceLine");
+  line.innerHTML = "";
+  slotPads = [];
+  const parts = item.s.split("＿＿");
+  parts.forEach((txt, i) => {
+    if (txt) {
+      const span = document.createElement("span");
+      span.textContent = txt;
+      line.appendChild(span);
+    }
+    if (i < parts.length - 1) {
+      const wrap = document.createElement("span");
+      wrap.className = "slot-stack";
+      const bg = document.createElement("canvas");
+      bg.className = "bg-layer";
+      const ink = document.createElement("canvas");
+      ink.className = "ink-layer";
+      wrap.appendChild(bg);
+      wrap.appendChild(ink);
+      line.appendChild(wrap);
+      slotPads.push(createHandwritingPad(bg, ink, {
+        nine: true,
+        lineWidth: 4.5,
+        guide: () => item.c
+      }));
+    }
+  });
+}
+
+function renderAll(clearInk = true) {
+  const lesson = LESSONS[state.lesson];
+  const doneCount = lesson.chars.filter((_, idx) => state.doneMap[`${state.lesson}-${idx}`]).length;
+  progressText.textContent = `${lesson.title} 練習進度：${doneCount} / ${lesson.chars.length} 字`;
+
+  charBar.innerHTML = "";
+  lesson.chars.forEach((item, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "char-pill"
+      + (idx === state.index ? " current" : "")
+      + (state.doneMap[`${state.lesson}-${idx}`] ? " done" : "");
+    b.textContent = item.c;
+    b.onclick = () => {
+      state.index = idx;
+      compareBox.classList.remove("show");
+      renderAll(true);
+    };
+    charBar.appendChild(b);
+  });
+
+  const item = curItem();
+  document.getElementById("meaningText").textContent = item.m;
+  document.getElementById("ansChar").textContent = item.c;
+  document.getElementById("ansZhuyin").textContent = item.z;
+  document.getElementById("ansRadical").textContent = item.r;
+  document.getElementById("ansVocab").textContent = item.v;
+  document.getElementById("ansTip").textContent = item.t;
+
+  const isDone = !!state.doneMap[curKey()];
+  markDoneBtn.textContent = isDone ? "★ 已練熟（點此取消）" : "☆ 標記已練熟";
+  markDoneBtn.classList.toggle("active", isDone);
+
+  if (clearInk) {
+    Object.values(padMap).forEach(p => { p.clear(); p.redrawBg(); });
+    renderSentenceSlots(item);
+  } else {
+    Object.values(padMap).forEach(p => p.redrawBg());
+    slotPads.forEach(p => p.redrawBg());
+  }
+}
+
+document.querySelectorAll("[data-undo]").forEach(btn => {
+  btn.onclick = () => padMap[btn.dataset.undo]?.undo();
+});
+document.querySelectorAll("[data-clear]").forEach(btn => {
+  btn.onclick = () => padMap[btn.dataset.clear]?.clear();
+});
+
+lessonSelect.onchange = () => {
+  state.lesson = lessonSelect.value;
+  state.index = 0;
+  compareBox.classList.remove("show");
+  renderAll(true);
+};
+
+guideBtn.onclick = () => {
+  state.showGuide = !state.showGuide;
+  saveState();
+  updateButtonsUI();
+  renderAll(false);
+};
+
+pencilBtn.onclick = () => {
+  state.pencilOnly = !state.pencilOnly;
+  saveState();
+  updateButtonsUI();
+};
+
+document.getElementById("clearBtn").onclick = () => {
+  Object.values(padMap).forEach(p => p.clear());
+  slotPads.forEach(p => p.clear());
+};
+
+document.getElementById("checkBtn").onclick = () => {
+  compareBox.classList.add("show");
+};
+
+markDoneBtn.onclick = () => {
+  const k = curKey();
+  state.doneMap[k] = !state.doneMap[k];
+  saveState();
+  renderAll(false);
+};
+
+document.getElementById("prevBtn").onclick = () => {
+  const len = LESSONS[state.lesson].chars.length;
+  state.index = (state.index - 1 + len) % len;
+  compareBox.classList.remove("show");
+  renderAll(true);
+};
+
+document.getElementById("nextBtn").onclick = () => {
+  const len = LESSONS[state.lesson].chars.length;
+  state.index = (state.index + 1) % len;
+  compareBox.classList.remove("show");
+  renderAll(true);
+};
+
+window.addEventListener("resize", () => {
+  Object.values(padMap).forEach(p => p.resize(true));
+  slotPads.forEach(p => p.resize(true));
+});
+
+updateButtonsUI();
+renderAll(true);
+</script>
+</body>
+</html>
